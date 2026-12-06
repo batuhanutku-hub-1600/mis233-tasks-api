@@ -9,6 +9,7 @@ const RawConfigSchema = z
   .object({
     PORT: z.coerce.number().int().min(1).max(65535).default(8000),
     DATABASE_URL: z.string().trim().optional(),
+    TURSO_AUTH_TOKEN: z.string().trim().optional(),
     JWT_SECRET: z.string().trim().optional(),
     APP_ENV: AppEnvSchema.default("development"),
   })
@@ -50,6 +51,7 @@ const RawConfigSchema = z
 export type AppConfig = {
   port: number;
   databaseUrl: string;
+  tursoAuthToken?: string;
   jwtSecret: string;
   appEnv: z.infer<typeof AppEnvSchema>;
 };
@@ -60,6 +62,7 @@ export function loadConfig(
   const parsed = RawConfigSchema.safeParse({
     PORT: envSource.PORT,
     DATABASE_URL: envSource.DATABASE_URL,
+    TURSO_AUTH_TOKEN: envSource.TURSO_AUTH_TOKEN,
     JWT_SECRET: envSource.JWT_SECRET,
     APP_ENV: envSource.APP_ENV,
   });
@@ -72,11 +75,13 @@ export function loadConfig(
   }
 
   const databaseUrl = parsed.data.DATABASE_URL?.trim() || ":memory:";
+  const tursoAuthToken = parsed.data.TURSO_AUTH_TOKEN?.trim() || undefined;
   const jwtSecret = parsed.data.JWT_SECRET?.trim() || DEFAULT_DEV_JWT_SECRET;
 
   return {
     port: parsed.data.PORT,
     databaseUrl,
+    tursoAuthToken,
     jwtSecret,
     appEnv: parsed.data.APP_ENV,
   };

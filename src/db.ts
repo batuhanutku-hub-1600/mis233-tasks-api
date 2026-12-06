@@ -10,15 +10,22 @@ export type Db = ReturnType<typeof createDb>;
 export type CreateDbOptions = {
   logger?: boolean;
   poolSize?: number;
+  authToken?: string;
 };
 
-/** Open a database with a pool of libSQL clients on the same file. */
+function isRemoteUrl(url: string): boolean {
+  return url.startsWith("libsql://") || url.startsWith("https://") ||
+    url.startsWith("http://");
+}
+
+/** Open a database with a pool of libSQL clients. */
 export function createDb(url: string, options: CreateDbOptions = {}) {
   const poolSize = options.poolSize ?? 5;
+  const authToken = options.authToken;
   const clients: Client[] = [];
 
   for (let i = 0; i < poolSize; i++) {
-    clients.push(createClient({ url }));
+    clients.push(createClient(authToken ? { url, authToken } : { url }));
   }
 
   const pool = new Pool<Client>(clients);
@@ -28,9 +35,11 @@ export function createDb(url: string, options: CreateDbOptions = {}) {
   let pragmasInitialized = false;
   async function ensurePragmas() {
     if (pragmasInitialized) return;
-    for (const c of clients) {
-      await c.execute("PRAGMA journal_mode=WAL");
-      await c.execute("PRAGMA busy_timeout=5000");
+    if (!isRemoteUrl(url)) {
+      for (const c of clients) {
+        await c.execute("PRAGMA journal_mode=WAL");
+        await c.execute("PRAGMA busy_timeout=5000");
+      }
     }
     pragmasInitialized = true;
   }

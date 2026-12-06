@@ -4,7 +4,9 @@ import { getConfig } from "./config.ts";
 import { createDb, migrate } from "./db.ts";
 
 const config = getConfig();
-const dbInstance = createDb(config.databaseUrl);
+const dbInstance = createDb(config.databaseUrl, {
+  authToken: config.tursoAuthToken,
+});
 await migrate(dbInstance);
 
 const kv = await Deno.openKv();
