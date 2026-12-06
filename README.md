@@ -471,3 +471,103 @@ CI runs and log:
   `deno task test`), created branch `test/ci-red-check` with an intentional
   status assertion failure in `tests/health_test.ts` to capture a failing
   workflow run, then restored the passing test and pushed the fix.
+
+Bonus 19: Deploy
+
+Public URL: https://mis233-tasks-api-9lvi.onrender.com
+
+Steps and implementation:
+
+- Updated `src/config.ts`, `src/db.ts`, and `src/main.ts` so the libSQL client
+  accepts a remote `url` and `authToken` (`TURSO_AUTH_TOKEN`) from environment
+  variables without relying on ephemeral local disk files.
+- Created a Turso database
+  (`libsql://mis233-tasks-batuhanutku-hub-1600.aws-eu-central-1.turso.io`) with
+  a read-write token, and configured production environment variables
+  (`APP_ENV=production`, `PORT=8000`, `DATABASE_URL`, `TURSO_AUTH_TOKEN`,
+  `JWT_SECRET`) outside Git.
+- What went wrong and how it was solved: Attempting Deno Deploy signups showed
+  that new signups and creating a new organization are closed because Deno
+  Deploy is winding down toward shutdown in April 2027. To get a live public URL
+  without blocking on Deno Deploy organization creation, the API was deployed
+  using the repository `Dockerfile` on Render
+  (`https://mis233-tasks-api-9lvi.onrender.com`) connected to the hosted Turso
+  libSQL database.
+
+curl commands and outputs: Command 1 (`/health`):
+
+```sh
+curl -i [https://mis233-tasks-api-9lvi.onrender.com/health](https://mis233-tasks-api-9lvi.onrender.com/health)
+```
+
+Output:
+
+```http
+HTTP/2 200 
+date: Sun, 06 Dec 2026 00:56:11 GMT
+content-type: application/json
+rndr-id: 67098a0b-c5a3-4650
+server: cloudflare
+vary: Accept-Encoding
+x-render-origin-server: Render
+x-request-id: 803fc19d-7a40-43d8-94ce-59d8a779deff
+cf-cache-status: DYNAMIC
+cf-ray: a65754505854b667-IST
+alt-svc: h3=":443"; ma=86400
+
+{"ok":true}
+```
+
+Command 2 (`POST /auth/register`):
+
+```sh
+curl -i -X POST [https://mis233-tasks-api-9lvi.onrender.com/auth/register](https://mis233-tasks-api-9lvi.onrender.com/auth/register) \
+  -H "Content-Type: application/json" \
+  -d '{"email":"deploytest@example.com","password":"Password123!"}'
+```
+
+Output:
+
+```http
+HTTP/2 201 
+date: Sun, 06 Dec 2026 00:56:13 GMT
+content-type: application/json
+cf-cache-status: DYNAMIC
+rndr-id: e74345fb-ae6a-4ecd
+server: cloudflare
+vary: Accept-Encoding
+x-render-origin-server: Render
+x-request-id: b2436f48-31c8-41b5-ad75-11f5102b4ad6
+cf-cache-status: DYNAMIC
+cf-ray: a6575452a99ab66d-IST
+alt-svc: h3=":443"; ma=86400
+
+{"id":1,"email":"deploytest@example.com"}
+```
+
+Command 3 (`POST /auth/login`):
+
+```sh
+curl -i -X POST [https://mis233-tasks-api-9lvi.onrender.com/auth/login](https://mis233-tasks-api-9lvi.onrender.com/auth/login) \
+  -H "Content-Type: application/json" \
+  -d '{"email":"deploytest@example.com","password":"Password123!"}'
+```
+
+Output:
+
+```http
+HTTP/2 200 
+date: Sun, 06 Dec 2026 00:56:14 GMT
+content-type: application/json
+cf-cache-status: DYNAMIC
+rndr-id: cf61ded4-a6e0-4374
+server: cloudflare
+vary: Accept-Encoding
+x-render-origin-server: Render
+x-request-id: c0cda608-b159-4697-97de-3f6f6fab0d80
+cf-cache-status: DYNAMIC
+cf-ray: a657545e1ddfb632-IST
+alt-svc: h3=":443"; ma=86400
+
+{"token":"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTY1MTg1NzQsImV4cCI6MTc5NjYwNDk3NH0.WOmC-3-h0PlMrs915lOSjqCw3pcbAh_gfGaTfqQvGuA"}
+```
