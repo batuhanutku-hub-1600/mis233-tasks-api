@@ -571,3 +571,19 @@ alt-svc: h3=":443"; ma=86400
 
 {"token":"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTY1MTg1NzQsImV4cCI6MTc5NjYwNDk3NH0.WOmC-3-h0PlMrs915lOSjqCw3pcbAh_gfGaTfqQvGuA"}
 ```
+
+Bonus 20: Git repository
+
+Repository URL: https://github.com/batuhanutku-hub-1600/mis233-tasks-api
+
+Verification and history:
+
+- `.gitignore` excludes `.env`, `*.db` (and `*.db-journal`), `node_modules`, and
+  `uploads/`, verified with `git check-ignore -v`.
+- Fresh clone verification
+  (`git clone https://github.com/batuhanutku-hub-1600/mis233-tasks-api.git`
+  followed by `deno task test`) runs with Deno alone and passes all 26 tests
+  (`ok | 26 passed | 0 failed`).
+- Commit history is recorded across incremental commits with descriptive
+  messages (including `28bc98d`, `8823d57`, `bad70c8`, and `070d7c4`).
+- Instructor access is provided on the GitHub repository as announced in Moodle.
