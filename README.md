@@ -432,3 +432,42 @@ curl -s -i -X POST http://localhost:8000/auth/register \
   -H "Content-Type: application/json" \
   -d '{"email":"persist17@example.com","password":"Password123!"}'
 ````
+
+```text
+HTTP/1.1 201 Created
+content-type: application/json
+x-request-id: 2bab1d5e-e8ba-45b2-95e3-fadfda862a8a
+vary: Accept-Encoding
+transfer-encoding: chunked
+date: Sun, 06 Dec 2026 00:21:56 GMT
+
+{"id":1,"email":"persist17@example.com"}
+
+HTTP/1.1 409 Conflict
+content-type: application/json
+x-request-id: a4bdf0f5-f894-488b-93d0-9e141b099f5a
+vary: Accept-Encoding
+transfer-encoding: chunked
+date: Sun, 06 Dec 2026 00:21:59 GMT
+
+{"error":"email already taken","issues":[],"requestId":"a4bdf0f5-f894-488b-93d0-9e141b099f5a"}
+```
+
+Bonus 18: Continuous integration
+
+Added `.github/workflows/ci.yml` configured to run on `push` and `pull_request`
+events using `actions/checkout@v4` and `denoland/setup-deno@v2`
+(`deno-version: v2.x`), executing `deno fmt --check`, `deno lint`,
+`deno task check`, and `deno task test`.
+
+CI runs and log:
+
+- Green run:
+  https://github.com/batuhanutku-hub-1600/mis233-tasks-api/actions/runs/47588349432
+- Red run:
+  https://github.com/batuhanutku-hub-1600/mis233-tasks-api/actions/runs/47588610819
+- Log: Pushed `.github/workflows/ci.yml` on `main` and verified a passing GitHub
+  Actions workflow run (`deno fmt --check`, `deno lint`, `deno task check`, and
+  `deno task test`), created branch `test/ci-red-check` with an intentional
+  status assertion failure in `tests/health_test.ts` to capture a failing
+  workflow run, then restored the passing test and pushed the fix.
